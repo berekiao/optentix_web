@@ -41,6 +41,11 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
+    // En ligne, ne jamais annoncer un envoi qui n'a pas eu lieu : le message serait perdu.
+    if (process.env.NODE_ENV === "production") {
+      console.error("[contact] RESEND_API_KEY non défini : message non envoyé.");
+      return { status: "error", message: `Le formulaire est momentanément indisponible. Écrivez-nous à ${site.email}.` };
+    }
     console.info("[contact] RESEND_API_KEY non défini, message reçu mais non envoyé :", data);
     return { status: "success" };
   }
